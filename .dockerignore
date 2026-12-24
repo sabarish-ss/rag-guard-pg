@@ -1,0 +1,50 @@
+# Git & repo metadata
+.git
+.gitignore
+.gitattributes
+.github
+plan.md
+README.md
+
+# Virtual environments & caches
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tests, evals & sample/local data
+tests
+evals
+data
+*.parquet
+spark-warehouse
+metastore_db
+derby.log
+
+# Docker & DB dumps
+docker-compose*.yml
+pgvector_data
+*.sql.dump
+*.bak
+
+# Logs, IDEs & OS
+*.log
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+desktop.ini
