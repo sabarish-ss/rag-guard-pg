@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -199,6 +200,8 @@ async def run_evaluation(
 
 
 def main() -> None:
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     parser = argparse.ArgumentParser(description="Run category-level RAG evals.")
     parser.add_argument("--dataset", type=Path, default=Path("evals/golden_dataset.json"))
     parser.add_argument("--tag", default="local-dev")
