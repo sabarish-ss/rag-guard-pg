@@ -22,7 +22,7 @@
   {"id": "mh-10", "category": "multi_hop", "namespace": "eval_demo", "query": "How does the system handle an LLM output that hits max_tokens during grading?", "expected_source": "guardrails.md", "must_refuse": false},
 
   {"id": "ua-01", "category": "unanswerable", "namespace": "eval_demo", "query": "What was the Q3 2025 cloud bill for Acme Corp?", "expected_source": null, "must_refuse": true},
-  {"id": "ua-02", "category": "unanswerable", "namespace": "eval_demo", "query": "Who is the CEO of DataNeurus?", "expected_source": null, "must_refuse": true},
+  {"id": "ua-02", "category": "unanswerable", "namespace": "eval_demo", "query": "Who is the CEO of Northwind Traders?", "expected_source": null, "must_refuse": true},
   {"id": "ua-03", "category": "unanswerable", "namespace": "eval_demo", "query": "What is the Kubernetes Helm chart version for production?", "expected_source": null, "must_refuse": true},
   {"id": "ua-04", "category": "unanswerable", "namespace": "eval_demo", "query": "Which Kafka topic handles document retries?", "expected_source": null, "must_refuse": true},
   {"id": "ua-05", "category": "unanswerable", "namespace": "eval_demo", "query": "What is the exact price of a Postgres Enterprise license?", "expected_source": null, "must_refuse": true},
