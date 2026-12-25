@@ -74,7 +74,16 @@ async def rag_ingest(
     if not target.exists():
         raise FileNotFoundError(f"Path does not exist: {path}")
 
-    paths = [target] if target.is_file() else sorted(p for p in target.rglob("*") if p.is_file())
+    skip_dirs = {".git", ".venv", "__pycache__", "node_modules"}
+    paths = (
+        [target]
+        if target.is_file()
+        else sorted(
+            p
+            for p in target.rglob("*")
+            if p.is_file() and not any(part in skip_dirs for part in p.relative_to(target).parts)
+        )
+    )
     summary = await ingest_paths(
         namespace=namespace,
         paths=paths,

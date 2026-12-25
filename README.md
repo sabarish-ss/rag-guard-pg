@@ -17,6 +17,30 @@ Any Agent / Client App (MCP stdio or Streamable HTTP | optional FastAPI SSE)
 
 ---
 
+## 0. One-Click Windows Scripts (`.bit_scripts/*.bat`)
+
+Double-click `.bit_scripts\00_menu.bat` for the interactive launcher, or run any script directly:
+
+| Script | Action |
+| :--- | :--- |
+| `.bit_scripts\00_menu.bat` | Interactive control menu for all actions below |
+| `.bit_scripts\01_setup.bat` | Create `uv venv`, install `.[dev]`, copy `.env.example` → `.env` |
+| `.bit_scripts\02_start_db.bat` | Start Docker Desktop (if needed) + `pgvector/pgvector:pg17` + wait healthy |
+| `.bit_scripts\03_start_mcp_stdio.bat` | Launch MCP server (`stdio` transport) |
+| `.bit_scripts\04_start_mcp_http.bat` | Launch MCP server (Streamable HTTP on `:8001`, or pass custom port) |
+| `.bit_scripts\05_start_api.bat` | Launch optional FastAPI HTTP/SSE adapter (`:8000`, `/docs`) |
+| `.bit_scripts\06_start_adminer.bat` | Launch Adminer Web UI on `http://localhost:8080` |
+| `.bit_scripts\07_stop_db.bat` | Stop Adminer + Postgres containers (preserves data volume) |
+| `.bit_scripts\08_reset_db.bat` | Wipe `pgvector_data` volume (prompts `YES` confirmation) |
+| `.bit_scripts\09_kill_ports.bat` | Force-kill listeners on ports `8000`, `8001`, `8080` (or pass custom ports) |
+| `.bit_scripts\10_stop_all.bat` | Kill ports + stop Adminer + stop Postgres |
+| `.bit_scripts\11_run_tests.bat` | Run offline unit tests (`pytest -v`) |
+| `.bit_scripts\12_run_evals.bat` | Run 40 golden evals (offline; pass `--live` or `--gate`) |
+| `.bit_scripts\13_lint.bat` | Run `ruff check` (pass `--fix` to auto-fix) |
+| `.bit_scripts\14_db_status.bat` | Show container health, namespace counts, DLQ summary & latest evals |
+
+---
+
 ## 1. Setup (`uv venv` + `.env`)
 
 ### Windows (PowerShell)
@@ -73,6 +97,29 @@ docker compose down
 # Stop DB and wipe volume (fresh reset)
 docker compose down -v
 ```
+
+### Browse Saved Chunks Visually (GUI / Web UI)
+
+1. **Adminer Web UI (lightweight, ~30 secs):**
+   ```bash
+   docker run -d --name rag-guard-adminer --network rag-guard-pg_default -p 8080:8080 adminer
+   ```
+   Open **http://localhost:8080** and log in with:
+   * **System:** `PostgreSQL`
+   * **Server:** `rag-guard-pg-db`
+   * **Username:** `ragguard`
+   * **Password:** `ragguard`
+   * **Database:** `ragguard`
+
+   Click `chunks` → `Select data` (also `ingestion_dlq` and `eval_runs`).
+
+2. **Desktop / IDE GUI (DBeaver or VS Code PostgreSQL extension):**
+   Connect to `postgresql://ragguard:ragguard@localhost:5432/ragguard`.
+
+3. **Quick Terminal Peek:**
+   ```bash
+   docker compose exec postgres psql -U ragguard -d ragguard -c "SELECT id, namespace, source_id, chunk_index, left(content, 80) AS snippet FROM chunks LIMIT 10;"
+   ```
 
 ---
 
