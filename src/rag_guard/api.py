@@ -44,16 +44,16 @@ app = FastAPI(title="rag-guard-pg", version="0.1.0", lifespan=_lifespan)
 
 
 class IngestRequest(BaseModel):
-    namespace: str
-    source_id: str
-    content: str
+    namespace: str = Field(min_length=1, max_length=128)
+    source_id: str = Field(min_length=1, max_length=512)
+    content: str = Field(min_length=1)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class RetrieveRequest(BaseModel):
-    namespace: str
-    query: str
-    top_k: int = 6
+    namespace: str = Field(min_length=1, max_length=128)
+    query: str = Field(min_length=1, max_length=4000)
+    top_k: int = Field(default=6, ge=1, le=50)
     filters: dict[str, Any] | None = None
 
 

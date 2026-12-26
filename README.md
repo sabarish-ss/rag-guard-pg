@@ -176,24 +176,24 @@ curl -N -X POST http://127.0.0.1:8000/v1/ask \
 
 ## Tests, Linting & Evals
 
-All **14 unit tests** (`tests/test_agent.py`, `tests/test_extractors.py`, `tests/test_retriever.py`) run offline with `InMemoryStore` and `FakeLLM` — zero Docker or API keys needed.
+All **15 unit tests** (`tests/test_agent.py`, `tests/test_eval_gate.py`, `tests/test_extractors.py`, `tests/test_retriever.py`) run offline with `InMemoryStore` and `FakeLLM` — zero Docker or API keys needed.
 
 ```bash
 pytest -v
 ruff check src tests evals
 ```
 
-The eval harness (`evals/run_evals.py`) runs **40 golden cases** across 4 balanced categories (`direct_fact`, `multi_hop`, `unanswerable`, `prompt_injection` — 10 each) and exits `1` if any category metric drops by more than `0.05` against a baseline file:
+The eval harness (`evals/run_evals.py`) runs **40 golden cases** across 4 balanced categories (`direct_fact`, `multi_hop`, `unanswerable`, `prompt_injection` — 10 each) and exits `1` if any category metric drops by more than `0.05` against a baseline file (covered by CI in `.github/workflows/ci.yml`):
 
 ```bash
-# Offline pipeline check (InMemoryStore + HashEmbedder + FakeLLM)
+# Offline pipeline check (writes evals/offline_report.json, never overwrites live report)
 python evals/run_evals.py --offline --tag baseline
 
-# Regression gate against baseline
-python evals/run_evals.py --offline --tag candidate --baseline evals/latest_report.json
+# Regression gate against offline baseline
+python evals/run_evals.py --offline --tag candidate --baseline evals/offline_report.json
 
 # Live run against Docker Postgres + configured LLM/embedder (.env)
-python evals/run_evals.py --tag v1-live
+python evals/run_evals.py --tag v1-live --output evals/latest_report.json
 ```
 
 ---
@@ -237,7 +237,8 @@ rag-guard-pg/
 ├── evals/
 │   ├── golden_dataset.json     # 40 cases (10 per category)
 │   └── run_evals.py            # Offline & live eval runner with >5% regression gate
-└── tests/                      # 14 offline pytest tests (agent, extractors, retriever)
+├── .github/workflows/ci.yml    # Offline CI: ruff, pytest (15 tests), and eval runner
+└── tests/                      # 15 offline pytest tests (agent, eval_gate, extractors, retriever)
 ```
 
 ---
