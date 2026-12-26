@@ -5,11 +5,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any, Protocol
-
-from pgvector.psycopg import register_vector_async
-from psycopg.rows import dict_row
-from psycopg_pool import AsyncConnectionPool
+from typing import TYPE_CHECKING, Any, Protocol
 
 from rag_guard.models import (
     ChunkRecord,
@@ -17,6 +13,9 @@ from rag_guard.models import (
     EvalCategoryResult,
     RetrievedChunk,
 )
+
+if TYPE_CHECKING:
+    from psycopg_pool import AsyncConnectionPool
 
 
 class Store(Protocol):
@@ -111,6 +110,9 @@ class PostgresStore:
         self._max_size = max_size
 
     async def open(self) -> None:
+        from pgvector.psycopg import register_vector_async
+        from psycopg_pool import AsyncConnectionPool
+
         async def _configure(conn: Any) -> None:
             await register_vector_async(conn)
 
@@ -234,6 +236,8 @@ class PostgresStore:
             "top_k": top_k,
             "rrf_k": rrf_k,
         }
+        from psycopg.rows import dict_row
+
         async with self.pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
             await cur.execute(HYBRID_RRF_SQL, params)
             rows = await cur.fetchall()
@@ -250,6 +254,8 @@ class PostgresStore:
             GROUP BY namespace
             ORDER BY namespace;
         """
+        from psycopg.rows import dict_row
+
         async with self.pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
             await cur.execute(sql)
             return list(await cur.fetchall())
@@ -283,6 +289,8 @@ class PostgresStore:
             FROM eval_runs
             ORDER BY category, created_at DESC;
         """
+        from psycopg.rows import dict_row
+
         async with self.pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
             await cur.execute(sql)
             return list(await cur.fetchall())

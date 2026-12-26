@@ -94,6 +94,7 @@ async def run_evaluation(
     run_tag: str,
     offline: bool,
     baseline_path: Path | None,
+    output_path: Path | None = None,
 ) -> int:
     cases: list[dict[str, Any]] = json.loads(dataset_path.read_text(encoding="utf-8"))
     settings = Settings()
@@ -177,7 +178,8 @@ async def run_evaluation(
             f"{r.faithfulness:>8.3f} {r.refusal_acc:>8.3f} {r.avg_retries:>8.2f} {r.avg_latency_ms:>8.2f}"
         )
 
-    out_path = dataset_path.parent / "latest_report.json"
+    default_name = "offline_report.json" if offline else "latest_report.json"
+    out_path = output_path or (dataset_path.parent / default_name)
     out_path.write_text(
         json.dumps([r.model_dump() for r in results], indent=2),
         encoding="utf-8",
@@ -207,6 +209,7 @@ def main() -> None:
     parser.add_argument("--tag", default="local-dev")
     parser.add_argument("--offline", action="store_true", help="Use InMemoryStore + FakeLLM.")
     parser.add_argument("--baseline", type=Path, default=None)
+    parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
     raise SystemExit(
         asyncio.run(
@@ -215,6 +218,7 @@ def main() -> None:
                 run_tag=args.tag,
                 offline=args.offline,
                 baseline_path=args.baseline,
+                output_path=args.output,
             )
         )
     )
